@@ -1,7 +1,7 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 export default function TechnologyPage() {
   return (
-    <main className="min-h-screen bg-white text-slate-900 px-6 py-20">
+    <main className="min-h-screen px-6 py-20">
       <div className="max-w-5xl mx-auto">
         <Link href="/" className="text-blue-600 font-bold">← Back to Home</Link>
         <h1 className="text-5xl font-black mt-8 mb-6">AquaSync Technology</h1>

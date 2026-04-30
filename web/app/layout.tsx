@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   description: "Smart Water Pump Product Platform",
 };
 
+import { ThemeProvider } from "@/components/ThemeProvider";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,21 +31,14 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${sora.variable}`}
     >
       <body>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function () {
-                try {
-                  var saved = localStorage.getItem("aquasync-theme");
-                  var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-                  var nextTheme = saved === "dark" || (!saved && systemDark) ? "dark" : "light";
-                  document.documentElement.classList.toggle("dark", nextTheme === "dark");
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
-        {children}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

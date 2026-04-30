@@ -1,45 +1,22 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-
-type ThemeMode = "light" | "dark";
 
 export default function ThemeToggle({
   compact = false,
 }: {
   compact?: boolean;
 }) {
-  const [theme, setTheme] = useState<ThemeMode>("light");
-  const [ready, setReady] = useState(false);
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem(
-      "aquasync-theme",
-    ) as ThemeMode | null;
-    const systemDark = window.matchMedia(
-      "(prefers-color-scheme: dark)",
-    ).matches;
-
-    const nextTheme: ThemeMode =
-      saved === "dark" || saved === "light"
-        ? saved
-        : systemDark
-          ? "dark"
-          : "light";
-
-    document.documentElement.classList.toggle("dark", nextTheme === "dark");
-    setTheme(nextTheme);
-    setReady(true);
+    setMounted(true);
   }, []);
 
-  function applyTheme(nextTheme: ThemeMode) {
-    setTheme(nextTheme);
-    window.localStorage.setItem("aquasync-theme", nextTheme);
-    document.documentElement.classList.toggle("dark", nextTheme === "dark");
-  }
-
-  if (!ready) {
+  if (!mounted) {
     return (
       <div className="flex items-center gap-1 rounded-full border border-slate-300 bg-white p-1 dark:border-white/10 dark:bg-white/5">
         <div className="h-10 w-10 rounded-full bg-slate-100 dark:bg-white/10" />
@@ -48,15 +25,17 @@ export default function ThemeToggle({
     );
   }
 
+  const currentTheme = theme === "system" ? resolvedTheme : theme;
+
   if (compact) {
-    const lightActive = theme === "light";
-    const darkActive = theme === "dark";
+    const lightActive = currentTheme === "light";
+    const darkActive = currentTheme === "dark";
 
     return (
       <div className="relative flex items-center rounded-full border border-slate-300 bg-white p-1 shadow-sm dark:border-white/10 dark:bg-white/5">
         <button
           type="button"
-          onClick={() => applyTheme("light")}
+          onClick={() => setTheme("light")}
           aria-label="Light mode"
           className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full transition ${
             lightActive
@@ -69,7 +48,7 @@ export default function ThemeToggle({
 
         <button
           type="button"
-          onClick={() => applyTheme("dark")}
+          onClick={() => setTheme("dark")}
           aria-label="Dark mode"
           className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full transition ${
             darkActive
@@ -90,14 +69,14 @@ export default function ThemeToggle({
     >
       <button
         type="button"
-        onClick={() => applyTheme("light")}
+        onClick={() => setTheme("light")}
         className="flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition-all duration-300"
         style={{
           background:
-            theme === "light" ? "var(--surface-strong)" : "transparent",
-          color: theme === "light" ? "var(--foreground)" : "var(--muted)",
+            currentTheme === "light" ? "var(--surface-strong)" : "transparent",
+          color: currentTheme === "light" ? "var(--foreground)" : "var(--muted)",
           border:
-            theme === "light"
+            currentTheme === "light"
               ? "1px solid var(--border)"
               : "1px solid transparent",
         }}
@@ -108,14 +87,14 @@ export default function ThemeToggle({
 
       <button
         type="button"
-        onClick={() => applyTheme("dark")}
+        onClick={() => setTheme("dark")}
         className="flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition-all duration-300"
         style={{
           background:
-            theme === "dark" ? "var(--surface-strong)" : "transparent",
-          color: theme === "dark" ? "var(--foreground)" : "var(--muted)",
+            currentTheme === "dark" ? "var(--surface-strong)" : "transparent",
+          color: currentTheme === "dark" ? "var(--foreground)" : "var(--muted)",
           border:
-            theme === "dark"
+            currentTheme === "dark"
               ? "1px solid var(--border)"
               : "1px solid transparent",
         }}

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -26,8 +26,8 @@ export default function CheckoutSuccessPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f6f8fc] px-6 py-20 text-slate-900 md:px-10 lg:px-14">
-      <div className="mx-auto w-full max-w-3xl rounded-[2.5rem] border border-slate-200 bg-white p-10 shadow-sm md:p-14">
+    <main className="min-h-screen px-6 py-20 md:px-10 lg:px-14">
+      <div className="mx-auto w-full max-w-3xl rounded-[2.5rem] border border-[var(--border)] surface-strong p-10 shadow-sm md:p-14">
         <div className="mb-8 flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-green-600">
           <svg
             className="h-10 w-10"
