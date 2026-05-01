@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   phone_number TEXT,
   address TEXT,
   postal_code TEXT,
+  role TEXT DEFAULT 'user',
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 

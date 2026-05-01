@@ -50,7 +50,7 @@ export default function PortalSignupPage() {
             Owner Registration
           </p>
           <h1 className="mb-4 text-4xl font-black tracking-tight text-slate-900">
-            Create Owner Account
+            Create Owner / User Account
           </h1>
           <p className="text-sm leading-relaxed text-slate-500">
             Create your AquaSync owner account to manage devices, activation,
@@ -103,10 +103,17 @@ export default function PortalSignupPage() {
         <div className="mt-8 text-center border-t border-slate-100 pt-8">
           <Link
             href="/portal/login"
-            className="text-sm font-bold text-slate-400 hover:text-blue-600 transition"
+            className="text-sm font-bold text-slate-400 hover:text-blue-600 transition block"
           >
             Already have an account?{" "}
             <span className="text-blue-600">Sign in</span>
+          </Link>
+
+          <Link
+            href="/admin/signup"
+            className="block mt-6 text-xs font-semibold text-slate-300 transition hover:text-blue-500"
+          >
+            Are you an Administrator? <span className="underline">Register here</span>
           </Link>
         </div>
       </div>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -85,7 +85,7 @@ export default function PortalLoginPage() {
             Secure Access
           </p>
           <h1 className="mb-4 text-4xl font-black tracking-tight text-slate-900">
-            Owner Portal
+            Owner / User Portal
           </h1>
           <p className="text-sm leading-relaxed text-slate-500">
             Sign in to manage your activated AquaSync devices, view live
@@ -164,6 +164,13 @@ export default function PortalLoginPage() {
           >
             Already purchased a device?{" "}
             <span className="text-blue-600">Activate it here</span>
+          </Link>
+
+          <Link
+            href="/admin/login"
+            className="block mt-6 text-xs font-semibold text-slate-300 transition hover:text-blue-500"
+          >
+            Are you an Administrator? <span className="underline">Sign in here</span>
           </Link>
         </div>
       </div>
