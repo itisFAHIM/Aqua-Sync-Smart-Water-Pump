@@ -17,6 +17,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
+    const role = String(body.role || "admin");
 
     if (!email || !password) {
       return NextResponse.json(
@@ -38,13 +39,13 @@ export async function POST(request: NextRequest) {
       password,
       email_confirm: true,
       user_metadata: {
-        role: "admin", // Helpful for JWT or client-side checks
+        role: role, 
       },
     });
 
     if (authError || !authData.user) {
       return NextResponse.json(
-        { error: authError?.message || "Failed to create admin user in auth." },
+        { error: authError?.message || "Failed to create user in auth." },
         { status: 500 },
       );
     }
@@ -56,22 +57,27 @@ export async function POST(request: NextRequest) {
     const { error: profileError } = await adminAuthClient.from("profiles").upsert({
       id: userId,
       email: email,
-      // role: "admin", 
+      // role: role, 
       updated_at: new Date().toISOString(),
     });
 
     if (profileError) {
-      // Rollback might be ideal here, but for simplicity we log the error
-      console.error("Failed to create admin profile:", profileError);
+      console.error("Failed to create profile:", profileError);
       return NextResponse.json(
-        { error: "User created, but failed to assign admin role in profile." },
+        { error: "User created, but failed to setup profile." },
         { status: 500 },
       );
     }
 
+    // 3. Log the action in audit_logs
+    await adminAuthClient.from("audit_logs").insert({
+      event_type: role === "admin" ? "ADMIN_CREATED" : "ACCOUNT_CREATED",
+      details: role === "admin" ? `New admin account created: ${email}` : `Admin manually provisioned standard user: ${email}`,
+    });
+
     return NextResponse.json({
       success: true,
-      message: "Admin account created successfully.",
+      message: "Account created successfully.",
       user: {
         id: userId,
         email,

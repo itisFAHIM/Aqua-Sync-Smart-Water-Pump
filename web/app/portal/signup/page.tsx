@@ -18,7 +18,7 @@ export default function PortalSignupPage() {
         setErrorMessage("Email and password are required.");
         return;
       }
-      const { error } = await supabaseBrowser.auth.signUp({
+      const { data, error } = await supabaseBrowser.auth.signUp({
         email: normalizedEmail,
         password,
       });
@@ -26,6 +26,20 @@ export default function PortalSignupPage() {
         setErrorMessage(error.message);
         return;
       }
+      
+      const userId = data?.user?.id;
+      
+      // Log the signup to our audit_logs table via the backend
+      try {
+        await fetch("/api/auth/log-signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: normalizedEmail, userId }),
+        });
+      } catch (logError) {
+        console.error("Failed to log signup:", logError);
+      }
+
       setSuccessMessage("Account created successfully. You can sign in now.");
       setEmail("");
       setPassword("");

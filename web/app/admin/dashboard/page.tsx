@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/auth/client";
+import { Users, MapPin, Download, FileText, ArrowRight } from "lucide-react";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -124,23 +125,65 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Quick Actions */}
-        <h2 className="text-xl font-bold text-white mb-6">Quick Actions</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Link href="#" className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:bg-slate-800 hover:border-slate-700 transition-all group">
-            <span className="font-medium text-slate-300 group-hover:text-white transition-colors">Manage Users</span>
-            <span className="text-slate-600 group-hover:text-red-400 transition-colors">→</span>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-bold text-white">Quick Actions</h2>
+          <span className="text-sm text-slate-500 hidden sm:block">Fast access to admin tools</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Action 1 */}
+          <Link href="/admin/users" className="group relative flex flex-col p-6 rounded-3xl bg-slate-900/40 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-800/80 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-indigo-500/20">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl group-hover:bg-indigo-500/20 transition-colors duration-500 -mr-10 -mt-10"></div>
+            <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+              <Users className="w-6 h-6 text-indigo-400" />
+            </div>
+            <h3 className="text-lg font-bold text-white mb-1">Manage Users</h3>
+            <p className="text-sm text-slate-400 mb-6 flex-grow">Review roles, permissions, and profiles.</p>
+            <div className="flex items-center text-sm font-semibold text-indigo-400">
+              <span>View portal</span>
+              <ArrowRight className="w-4 h-4 ml-1 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+            </div>
           </Link>
-          <Link href="#" className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:bg-slate-800 hover:border-slate-700 transition-all group">
-            <span className="font-medium text-slate-300 group-hover:text-white transition-colors">Device Map</span>
-            <span className="text-slate-600 group-hover:text-orange-400 transition-colors">→</span>
+
+          {/* Action 2 */}
+          <Link href="#" className="group relative flex flex-col p-6 rounded-3xl bg-slate-900/40 border border-slate-800 hover:border-emerald-500/50 hover:bg-slate-800/80 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-emerald-500/20">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl group-hover:bg-emerald-500/20 transition-colors duration-500 -mr-10 -mt-10"></div>
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+              <MapPin className="w-6 h-6 text-emerald-400" />
+            </div>
+            <h3 className="text-lg font-bold text-white mb-1">Device Map</h3>
+            <p className="text-sm text-slate-400 mb-6 flex-grow">Geographic overview of active pumps.</p>
+            <div className="flex items-center text-sm font-semibold text-emerald-400">
+              <span>Open map</span>
+              <ArrowRight className="w-4 h-4 ml-1 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+            </div>
           </Link>
-          <Link href="#" className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:bg-slate-800 hover:border-slate-700 transition-all group">
-            <span className="font-medium text-slate-300 group-hover:text-white transition-colors">Firmware Updates</span>
-            <span className="text-slate-600 group-hover:text-red-400 transition-colors">→</span>
+
+          {/* Action 3 */}
+          <Link href="#" className="group relative flex flex-col p-6 rounded-3xl bg-slate-900/40 border border-slate-800 hover:border-amber-500/50 hover:bg-slate-800/80 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-amber-500/20">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl group-hover:bg-amber-500/20 transition-colors duration-500 -mr-10 -mt-10"></div>
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+              <Download className="w-6 h-6 text-amber-400" />
+            </div>
+            <h3 className="text-lg font-bold text-white mb-1">Firmware Updates</h3>
+            <p className="text-sm text-slate-400 mb-6 flex-grow">Deploy OTA updates to fleets.</p>
+            <div className="flex items-center text-sm font-semibold text-amber-400">
+              <span>Manage OTA</span>
+              <ArrowRight className="w-4 h-4 ml-1 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+            </div>
           </Link>
-          <Link href="#" className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:bg-slate-800 hover:border-slate-700 transition-all group">
-            <span className="font-medium text-slate-300 group-hover:text-white transition-colors">System Logs</span>
-            <span className="text-slate-600 group-hover:text-orange-400 transition-colors">→</span>
+
+          {/* Action 4 */}
+          <Link href="#" className="group relative flex flex-col p-6 rounded-3xl bg-slate-900/40 border border-slate-800 hover:border-rose-500/50 hover:bg-slate-800/80 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-rose-500/20">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl group-hover:bg-rose-500/20 transition-colors duration-500 -mr-10 -mt-10"></div>
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+              <FileText className="w-6 h-6 text-rose-400" />
+            </div>
+            <h3 className="text-lg font-bold text-white mb-1">System Logs</h3>
+            <p className="text-sm text-slate-400 mb-6 flex-grow">Review errors and operational logs.</p>
+            <div className="flex items-center text-sm font-semibold text-rose-400">
+              <span>View logs</span>
+              <ArrowRight className="w-4 h-4 ml-1 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+            </div>
           </Link>
         </div>
       </main>
