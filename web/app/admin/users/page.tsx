@@ -4,12 +4,12 @@ import Link from "next/link";
 import { ArrowLeft, Users, Shield, Activity, Clock, UserPlus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 import { supabaseBrowser } from "@/lib/auth/client";
 
 export default function ManageUsersPage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [adminEmail, setAdminEmail] = useState("");
+  const { isAuthorized, loadingAuth, adminEmail } = useAdminAuth();
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleSearch = (e: React.FormEvent) => {
@@ -22,27 +22,15 @@ export default function ManageUsersPage() {
   };
 
   useEffect(() => {
-    async function checkAuth() {
-      const { data: { session } } = await supabaseBrowser.auth.getSession();
-      
-      if (!session) {
-        router.push("/admin/login");
-        return;
-      }
-      
-      setAdminEmail(session.user.email || "Admin");
-      setLoading(false);
-    }
-    
-    checkAuth();
-  }, [router]);
+    if (!isAuthorized) return;
+  }, [isAuthorized]);
 
   async function handleLogout() {
     await supabaseBrowser.auth.signOut();
     router.push("/admin/login");
   }
 
-  if (loading) {
+  if (loadingAuth) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center">
         <div className="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin"></div>

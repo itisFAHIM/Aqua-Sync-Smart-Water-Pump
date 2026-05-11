@@ -1,7 +1,8 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { supabaseBrowser } from "@/lib/auth/client";
 import {
   LineChart,
   Line,
@@ -60,6 +61,7 @@ type DashboardPayload = {
   telemetryHistory: TelemetryRow[];
   motorEvents: MotorEvent[];
   alerts: AlertItem[];
+  activeMaintenanceRequest: any | null;
 };
 
 type Props = {
@@ -140,6 +142,8 @@ export default function OwnerDashboardClient({ initialData }: Props) {
   const [switchingDeviceId, setSwitchingDeviceId] = useState<string | null>(
     null,
   );
+  const [requestingTech, setRequestingTech] = useState(false);
+  const [techRequested, setTechRequested] = useState(false);
 
   const mountedRef = useRef(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -336,6 +340,42 @@ export default function OwnerDashboardClient({ initialData }: Props) {
     if (deviceId === effectiveDeviceId) return;
     setSwitchingDeviceId(deviceId);
     router.push(`/portal/dashboard?device=${deviceId}`);
+  }
+
+  async function handleRequestTechnician() {
+    setRequestingTech(true);
+    const { data: { session } } = await supabaseBrowser.auth.getSession();
+    
+    if (session) {
+      await supabaseBrowser.from("maintenance_requests").insert([{
+        device_id: effectiveDeviceId,
+        user_id: session.user.id,
+        issue_title: "General Technician Request",
+        description: "User requested a technician from the dashboard.",
+        priority: "high",
+        status: "OPEN"
+      }]);
+    }
+    
+    setTechRequested(true);
+    setRequestingTech(false);
+    
+    // Reset after 3 seconds
+    setTimeout(() => {
+      setTechRequested(false);
+    }, 3000);
+  }
+
+  async function handleResolveIssue() {
+    if (!data.activeMaintenanceRequest) return;
+    
+    await supabaseBrowser
+      .from("maintenance_requests")
+      .update({ status: "RESOLVED" })
+      .eq("id", data.activeMaintenanceRequest.id);
+      
+    // Force a fresh fetch
+    fetchLatestDashboard(false, effectiveDeviceId);
   }
 
   function StatCard({ label, value }: { label: string; value: string }) {
@@ -644,9 +684,37 @@ export default function OwnerDashboardClient({ initialData }: Props) {
           </div>
 
           <div className="mt-8 space-y-3">
-            <button className="w-full rounded-2xl bg-blue-600 px-6 py-4 font-bold text-white transition hover:bg-blue-700">
-              Request Technician
-            </button>
+            {data.activeMaintenanceRequest?.status === "IN_PROGRESS" ? (
+              <>
+                <button 
+                  disabled
+                  className="w-full rounded-2xl px-6 py-4 font-bold text-white bg-amber-500 opacity-90 animate-pulse"
+                >
+                  Technician on the way ⏳
+                </button>
+                <button 
+                  onClick={handleResolveIssue}
+                  className="w-full rounded-2xl px-6 py-4 font-bold text-white bg-blue-600 hover:bg-blue-700 transition"
+                >
+                  Mark Issue Resolved
+                </button>
+              </>
+            ) : data.activeMaintenanceRequest?.status === "OPEN" ? (
+              <button 
+                disabled
+                className="w-full rounded-2xl px-6 py-4 font-bold text-white bg-green-600 opacity-80 cursor-not-allowed"
+              >
+                Technician Requested ✓
+              </button>
+            ) : (
+              <button 
+                onClick={handleRequestTechnician}
+                disabled={requestingTech || techRequested}
+                className={`w-full rounded-2xl px-6 py-4 font-bold text-white transition ${techRequested ? 'bg-green-600 hover:bg-green-700' : 'bg-blue-600 hover:bg-blue-700'} disabled:opacity-80`}
+              >
+                {requestingTech ? "Requesting..." : techRequested ? "Technician Requested ✓" : "Request Technician"}
+              </button>
+            )}
             <button
               className="w-full rounded-2xl px-6 py-4 font-bold transition"
               style={{

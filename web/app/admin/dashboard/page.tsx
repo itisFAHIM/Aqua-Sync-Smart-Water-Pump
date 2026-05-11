@@ -3,26 +3,20 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 import { supabaseBrowser } from "@/lib/auth/client";
 import { Users, MapPin, Download, FileText, ArrowRight } from "lucide-react";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [adminEmail, setAdminEmail] = useState("");
+  const { isAuthorized, loadingAuth, adminEmail } = useAdminAuth();
+  const [loadingStats, setLoadingStats] = useState(true);
   const [stats, setStats] = useState({ devices: 0, alerts: 0, users: 0 });
 
   useEffect(() => {
-    async function fetchData() {
-      const { data: { session } } = await supabaseBrowser.auth.getSession();
-      
-      if (!session) {
-        router.push("/admin/login");
-        return;
-      }
-      
-      setAdminEmail(session.user.email || "Admin");
+    if (!isAuthorized) return;
 
+    async function fetchData() {
       // Fetch actual counts from database
       const [devicesRes, alertsRes, usersRes] = await Promise.all([
         supabaseBrowser.from("devices").select("*", { count: "exact", head: true }),
@@ -36,18 +30,18 @@ export default function AdminDashboardPage() {
         users: usersRes.count || 0,
       });
 
-      setLoading(false);
+      setLoadingStats(false);
     }
     
     fetchData();
-  }, [router]);
+  }, [isAuthorized]);
 
   async function handleLogout() {
     await supabaseBrowser.auth.signOut();
     router.push("/admin/login");
   }
 
-  if (loading) {
+  if (loadingAuth || loadingStats) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center">
         <div className="w-12 h-12 border-4 border-red-500/30 border-t-red-500 rounded-full animate-spin"></div>
@@ -145,7 +139,7 @@ export default function AdminDashboardPage() {
           </Link>
 
           {/* Action 2 */}
-          <Link href="#" className="group relative flex flex-col p-6 rounded-3xl bg-slate-900/40 border border-slate-800 hover:border-emerald-500/50 hover:bg-slate-800/80 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-emerald-500/20">
+          <Link href="/admin/map" className="group relative flex flex-col p-6 rounded-3xl bg-slate-900/40 border border-slate-800 hover:border-emerald-500/50 hover:bg-slate-800/80 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-emerald-500/20">
             <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl group-hover:bg-emerald-500/20 transition-colors duration-500 -mr-10 -mt-10"></div>
             <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
               <MapPin className="w-6 h-6 text-emerald-400" />
@@ -159,7 +153,7 @@ export default function AdminDashboardPage() {
           </Link>
 
           {/* Action 3 */}
-          <Link href="#" className="group relative flex flex-col p-6 rounded-3xl bg-slate-900/40 border border-slate-800 hover:border-amber-500/50 hover:bg-slate-800/80 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-amber-500/20">
+          <Link href="/admin/firmware" className="group relative flex flex-col p-6 rounded-3xl bg-slate-900/40 border border-slate-800 hover:border-amber-500/50 hover:bg-slate-800/80 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-amber-500/20">
             <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl group-hover:bg-amber-500/20 transition-colors duration-500 -mr-10 -mt-10"></div>
             <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
               <Download className="w-6 h-6 text-amber-400" />
@@ -173,7 +167,7 @@ export default function AdminDashboardPage() {
           </Link>
 
           {/* Action 4 */}
-          <Link href="#" className="group relative flex flex-col p-6 rounded-3xl bg-slate-900/40 border border-slate-800 hover:border-rose-500/50 hover:bg-slate-800/80 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-rose-500/20">
+          <Link href="/admin/logs" className="group relative flex flex-col p-6 rounded-3xl bg-slate-900/40 border border-slate-800 hover:border-rose-500/50 hover:bg-slate-800/80 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-rose-500/20">
             <div className="absolute top-0 right-0 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl group-hover:bg-rose-500/20 transition-colors duration-500 -mr-10 -mt-10"></div>
             <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
               <FileText className="w-6 h-6 text-rose-400" />

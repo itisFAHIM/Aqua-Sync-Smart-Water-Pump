@@ -52,12 +52,10 @@ export async function POST(request: NextRequest) {
 
     const userId = authData.user.id;
 
-    // 2. Create the profile in profiles table without the role column (Temporary Workaround)
-    // TODO: Once the teammate runs the SQL to add the 'role' column, uncomment the role line below
+    // 2. Create the profile in profiles table
     const { error: profileError } = await adminAuthClient.from("profiles").upsert({
       id: userId,
       email: email,
-      // role: role, 
       updated_at: new Date().toISOString(),
     });
 

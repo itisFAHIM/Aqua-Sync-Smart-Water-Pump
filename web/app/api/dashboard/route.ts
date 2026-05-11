@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
@@ -84,6 +84,7 @@ export async function GET(req: NextRequest) {
       telemetryHistoryResult,
       motorEventsResult,
       alertsResult,
+      maintenanceRequestResult,
     ] = await Promise.all([
       supabase
         .from("telemetry_logs")
@@ -115,6 +116,15 @@ export async function GET(req: NextRequest) {
         .eq("device_id", activeDevice.id)
         .eq("is_resolved", false)
         .order("created_at", { ascending: false }),
+
+      supabase
+        .from("maintenance_requests")
+        .select("*")
+        .eq("device_id", activeDevice.id)
+        .in("status", ["OPEN", "IN_PROGRESS"])
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
     ]);
 
     if (latestTelemetryResult.error) {
@@ -178,6 +188,7 @@ export async function GET(req: NextRequest) {
         telemetryHistory: (telemetryHistoryResult.data ?? []).reverse(),
         motorEvents: motorEventsResult.data ?? [],
         alerts: alertsResult.data ?? [],
+        activeMaintenanceRequest: maintenanceRequestResult.data ?? null,
       },
       {
         status: 200,
